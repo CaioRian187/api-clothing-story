@@ -48,4 +48,10 @@ public class UsuarioControllerImpl implements UsuarioController {
     ) {
         return ResponseEntity.status(HttpStatus.OK).body(this.usuarioService.findAllUsuarios(PageRequest.of(page, size)));
     }
+
+    @Override
+    @GetMapping("/{id}")
+    public ResponseEntity<UsuarioResponseDTO> findUsuarioById(@PathVariable("id") UUID id) {
+        return ResponseEntity.status(HttpStatus.OK).body(this.usuarioService.findUsuarioById(id));
+    }
 }

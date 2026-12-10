@@ -14,4 +14,5 @@ public interface UsuarioService {
     UsuarioResponseDTO update(UUID usuarioId, UpdateUsuarioRequestDTO dto);
     void delete(UUID usuarioId);
     Page<UsuarioResponseDTO> findAllUsuarios(Pageable pageable);
+    UsuarioResponseDTO findUsuarioById(UUID id);
 }
