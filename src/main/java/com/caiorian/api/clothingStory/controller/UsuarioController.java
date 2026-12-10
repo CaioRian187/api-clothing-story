@@ -46,4 +46,13 @@ public interface UsuarioController {
     )
     ResponseEntity<Page<UsuarioResponseDTO>> findAllUsuarios(int page, int size);
 
+    @Operation(
+            summary = "Buscar Usuário por id",
+            responses = {
+                    @ApiResponse(responseCode = "200"),
+                    @ApiResponse(responseCode = "404"),
+                    @ApiResponse(responseCode = "500")
+            }
+    )
+    ResponseEntity<UsuarioResponseDTO> findUsuarioById(UUID id);
 }
