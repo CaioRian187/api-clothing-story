@@ -36,4 +36,18 @@ public interface UsuarioRepository extends JpaRepository<UsuarioEntity, UUID> {
         ORDER BY u.nome ASC
     """)
     Page<UsuarioResponseDTO> findAllUsuarios(Pageable pageable);
+
+    @Query("""
+        SELECT new com.caiorian.api.clothingStory.models.dtos.UsuarioResponseDTO(
+            u.id,
+            u.nome,
+            u.telefone,
+            u.dataCriacao,
+            u.email
+        )
+        FROM UsuarioEntity u
+        WHERE id = :id
+            AND u.isDeleted = false
+    """)
+    Optional<UsuarioResponseDTO> findUsuarioById(@Param("id") UUID id);
 }
