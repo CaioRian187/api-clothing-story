@@ -56,6 +56,15 @@ public class UsuarioServiceImpl implements UsuarioService {
         return this.usuarioRepository.findAllUsuarios(pageable);
     }
 
+    @Override
+    public UsuarioResponseDTO findUsuarioById(UUID id) {
+        return this.usuarioRepository.findUsuarioById(id)
+                .orElseThrow( () -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Usuário não encontrado."
+                ));
+    }
+
     private UsuarioEntity updateUsuarioByDto(UsuarioEntity usuario, UpdateUsuarioRequestDTO dto){
         usuario.setNome(dto.nome());
         usuario.setTelefone(dto.telefone());
