@@ -1,0 +1,30 @@
+package com.caiorian.api.clothingStory.controller.impl;
+
+import com.caiorian.api.clothingStory.controller.PedidoController;
+import com.caiorian.api.clothingStory.models.dtos.PedidoRequestDTO;
+import com.caiorian.api.clothingStory.models.dtos.PedidoResponseDTO;
+import com.caiorian.api.clothingStory.services.PedidoService;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@Tag(name = "Pedido")
+@RestController
+@RequestMapping("/pedido")
+@RequiredArgsConstructor
+public class PedidoControllerImpl implements PedidoController {
+
+    private final PedidoService pedidoService;
+
+    @Override
+    @PostMapping("/create")
+    public ResponseEntity<PedidoResponseDTO> create(@RequestBody @Valid PedidoRequestDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(this.pedidoService.create(dto));
+    }
+}
