@@ -1,19 +1,28 @@
 package com.caiorian.api.clothingStory.services.impl;
 
+import com.caiorian.api.clothingStory.models.dtos.AddItemToPedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoResponseDTO;
+import com.caiorian.api.clothingStory.models.entities.ItemPedidoEntity;
 import com.caiorian.api.clothingStory.models.entities.PedidoEntity;
 import com.caiorian.api.clothingStory.models.entities.UsuarioEntity;
+import com.caiorian.api.clothingStory.models.enums.StatusPedidoEnum;
 import com.caiorian.api.clothingStory.models.mapper.PedidoMapper;
+import com.caiorian.api.clothingStory.repositories.ItemPedidoRepository;
 import com.caiorian.api.clothingStory.repositories.PedidoRepository;
 import com.caiorian.api.clothingStory.services.PedidoService;
 import com.caiorian.api.clothingStory.services.UsuarioService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +30,7 @@ public class PedidoServiceImpl implements PedidoService {
 
     private final PedidoRepository pedidoRepository;
     private final UsuarioService usuarioService;
+    private final ItemPedidoRepository itemPedidoRepository;
 
     @Override
     public PedidoResponseDTO create(PedidoRequestDTO dto) {
@@ -40,5 +50,44 @@ public class PedidoServiceImpl implements PedidoService {
                         HttpStatus.NOT_FOUND,
                         "Pedido não encontrado."
                 ));
+    }
+
+    @Override
+    @Transactional
+    public PedidoResponseDTO addItemToPedido(UUID pedidoId, AddItemToPedidoRequestDTO dto) {
+
+        PedidoEntity pedido = this.findEntityById(pedidoId);
+
+        if (StatusPedidoEnum.CANCELADO.equals(pedido.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível adicionar itens em um pedido cancelado."
+            );
+        }
+
+        for (UUID id : dto.itensPedidoIds()){
+            ItemPedidoEntity item = this.itemPedidoRepository.findById(id)
+                    .orElseThrow( () -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Item não encontrado."
+                    ));
+            item.setPedido(pedido);
+            if (!pedido.getItensPedido().contains(item)){
+                pedido.getItensPedido().add(item);
+            }
+        }
+
+        BigDecimal valorTotal = BigDecimal.ZERO;
+        for (ItemPedidoEntity itemPedido : pedido.getItensPedido()){
+            BigDecimal valorAux = itemPedido.getPrecoUnitario()
+                    .multiply(BigDecimal.valueOf(itemPedido.getQuantidade()));
+            valorTotal = valorTotal.add(valorAux);
+        }
+
+        pedido.setValorTotal(valorTotal);
+
+        PedidoEntity pedidoSalvo = this.pedidoRepository.save(pedido);
+
+        return PedidoMapper.toDtoFromEntity(pedidoSalvo);
     }
 }

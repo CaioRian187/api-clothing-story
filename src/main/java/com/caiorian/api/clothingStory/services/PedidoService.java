@@ -1,5 +1,6 @@
 package com.caiorian.api.clothingStory.services;
 
+import com.caiorian.api.clothingStory.models.dtos.AddItemToPedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoResponseDTO;
 import com.caiorian.api.clothingStory.models.entities.PedidoEntity;
@@ -9,4 +10,5 @@ import java.util.UUID;
 public interface PedidoService {
     PedidoResponseDTO create(PedidoRequestDTO dto);
     PedidoEntity findEntityById(UUID pedidoId);
+    PedidoResponseDTO addItemToPedido(UUID pedidoId, AddItemToPedidoRequestDTO dto);
 }
