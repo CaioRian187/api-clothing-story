@@ -6,6 +6,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.ResponseEntity;
 
+import java.util.List;
+import java.util.UUID;
+
 public interface ItemPedidoController {
 
     @Operation(
@@ -18,4 +21,14 @@ public interface ItemPedidoController {
             }
     )
     ResponseEntity<ItemPedidoResponseDTO> create(ItemPedidoRequestDTO dto);
+
+    @Operation(
+            summary = "Buscar todos os Itens de um Pedido",
+            responses = {
+                    @ApiResponse(responseCode = "200"),
+                    @ApiResponse(responseCode = "404"),
+                    @ApiResponse(responseCode = "500")
+            }
+    )
+    ResponseEntity<List<ItemPedidoResponseDTO>> findAllByPedidoId(UUID pedidoId);
 }
