@@ -11,7 +11,12 @@ import com.caiorian.api.clothingStory.services.ItemPedidoService;
 import com.caiorian.api.clothingStory.services.PedidoService;
 import com.caiorian.api.clothingStory.services.ProdutoService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -31,5 +36,14 @@ public class ItemPedidoServiceImpl implements ItemPedidoService {
         this.itemPedidoRepository.save(itemPedido);
 
         return ItemPedidoMapper.toDtoFromEntity(itemPedido);
+    }
+
+    @Override
+    public List<ItemPedidoResponseDTO> findAllByPedidoId(UUID pedidoId) {
+        return this.itemPedidoRepository.findAllByPedidoId(pedidoId)
+                .orElseThrow( () -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Nenhum item encontrado no pedido"
+                ));
     }
 }
