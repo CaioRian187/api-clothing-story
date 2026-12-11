@@ -54,6 +54,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/usuario/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/usuario/**").permitAll()
 
+                        .requestMatchers(HttpMethod.POST, "/itemPedido/create/**").permitAll()
+
                         .anyRequest().authenticated()
                 )
 
