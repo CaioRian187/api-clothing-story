@@ -57,6 +57,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/itemPedido/create/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/itemPedido/findAllByPedidoId/**").permitAll()
 
+                        .requestMatchers(HttpMethod.POST, "/pedido/create/**").permitAll()
+
                         .anyRequest().authenticated()
                 )
 
