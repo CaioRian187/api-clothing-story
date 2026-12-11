@@ -28,7 +28,7 @@ public class PedidoEntity {
     private UUID id;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status_pedido", nullable = false)
+    @Column(name = "status_pedido")
     private StatusPedidoEnum statusPedido;
 
     @Column(name = "valor_total", nullable = false)
@@ -48,4 +48,10 @@ public class PedidoEntity {
 
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ItemPedidoEntity> itensPedido = new ArrayList<>();
+
+    public PedidoEntity(StatusPedidoEnum statusPedido, BigDecimal valorTotal, UsuarioEntity cliente) {
+        this.statusPedido = statusPedido;
+        this.valorTotal = valorTotal;
+        this.cliente = cliente;
+    }
 }
