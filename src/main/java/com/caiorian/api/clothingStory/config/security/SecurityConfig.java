@@ -1,5 +1,6 @@
 package com.caiorian.api.clothingStory.config.security;
 
+import io.swagger.v3.oas.models.PathItem;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -42,6 +43,22 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui.html").permitAll()
+
+                        .requestMatchers(HttpMethod.GET, "/produtos/**").permitAll()
+                        .requestMatchers(HttpMethod.POST,"/produtos/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT,"/produtos/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE,"/produtos/**").hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.GET, "/usuario/findAllUsuarios").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/usuario/**").permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/usuario/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/usuario/**").permitAll()
+
+                        .requestMatchers(HttpMethod.POST, "/itemPedido/create/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/itemPedido/findAllByPedidoId/**").permitAll()
+
+                        .requestMatchers(HttpMethod.POST, "/pedido/create/**").permitAll()
+
                         .anyRequest().authenticated()
                 )
 
