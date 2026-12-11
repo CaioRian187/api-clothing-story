@@ -34,4 +34,11 @@ public class ItemPedidoEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pedido_id", nullable = false)
     private PedidoEntity pedido;
+
+    public ItemPedidoEntity(Integer quantidade, BigDecimal precoUnitario, ProdutoEntity produto, PedidoEntity pedido) {
+        this.quantidade = quantidade;
+        this.precoUnitario = precoUnitario;
+        this.produto = produto;
+        this.pedido = pedido;
+    }
 }
