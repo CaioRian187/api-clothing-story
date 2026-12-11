@@ -54,6 +54,10 @@ public class UsuarioEntity implements UserDetails {
         inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<RoleEntity> roles = new HashSet<>();
 
+    @OneToMany(mappedBy = "cliente")
+    private List<PedidoEntity> pedidos = new ArrayList<>();
+
+
     public UsuarioEntity(String nome, String telefone, String email, String senha, Set<RoleEntity> roles) {
         this.nome = nome;
         this.telefone = telefone;

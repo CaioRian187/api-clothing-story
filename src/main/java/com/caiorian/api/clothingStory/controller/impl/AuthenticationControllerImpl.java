@@ -6,7 +6,7 @@ import com.caiorian.api.clothingStory.models.dtos.TokenResponseDTO;
 import com.caiorian.api.clothingStory.models.dtos.UsuarioRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.UsuarioResponseDTO;
 import com.caiorian.api.clothingStory.services.AuthenticationService;
-import jakarta.persistence.Table;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@Table(name = "Usuários")
+@Tag(name = "Auth")
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
