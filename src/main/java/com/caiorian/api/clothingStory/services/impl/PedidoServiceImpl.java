@@ -21,6 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -89,5 +90,54 @@ public class PedidoServiceImpl implements PedidoService {
         PedidoEntity pedidoSalvo = this.pedidoRepository.save(pedido);
 
         return PedidoMapper.toDtoFromEntity(pedidoSalvo);
+    }
+
+    @Override
+    public PedidoResponseDTO payPedido(UUID pedidoId) {
+
+        PedidoEntity pedido = this.findEntityById(pedidoId);
+
+        this.validatePedidoIsPago(pedido);
+
+        if (pedido.getItensPedido().isEmpty()){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível pagar um pedido que não possui item."
+            );
+        }
+
+        pedido.setStatusPedido(StatusPedidoEnum.PAGO);
+
+        PedidoEntity pedidoSalvo = this.pedidoRepository.save(pedido);
+
+        return PedidoMapper.toDtoFromEntity(pedidoSalvo);
+    }
+
+
+    private void validatePedidoIsPago(PedidoEntity pedidoEntity){
+        if (StatusPedidoEnum.PAGO.equals(pedidoEntity.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O pedido já está pago."
+            );
+        }
+        if (StatusPedidoEnum.CANCELADO.equals(pedidoEntity.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O pedido foi cancelado não é possível paga-lo."
+            );
+        }
+        if (StatusPedidoEnum.ENVIADO.equals(pedidoEntity.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O pedido Já foi enviado, ou seja, já foi pago."
+            );
+        }
+        if (StatusPedidoEnum.ENTREGUE.equals(pedidoEntity.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível pagar um pedido Já foi entregue, ou seja, já foi pago."
+            );
+        }
     }
 }

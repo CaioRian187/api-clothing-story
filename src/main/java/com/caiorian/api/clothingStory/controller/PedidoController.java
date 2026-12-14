@@ -30,4 +30,15 @@ public interface PedidoController {
             }
     )
     ResponseEntity<PedidoResponseDTO> addItemToPedido(UUID pedidoId, AddItemToPedidoRequestDTO dto);
+
+    @Operation(
+            summary = "Pagar pedido",
+            responses = {
+                    @ApiResponse(responseCode = "200"),
+                    @ApiResponse(responseCode = "400"),
+                    @ApiResponse(responseCode = "404"),
+                    @ApiResponse(responseCode = "500")
+            }
+    )
+    ResponseEntity<PedidoResponseDTO> payPedido(UUID pedidoId);
 }
