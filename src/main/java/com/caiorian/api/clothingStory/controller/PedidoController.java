@@ -41,4 +41,15 @@ public interface PedidoController {
             }
     )
     ResponseEntity<PedidoResponseDTO> payPedido(UUID pedidoId);
+
+    @Operation(
+            summary = "Enviar pedido",
+            responses = {
+                    @ApiResponse(responseCode = "200"),
+                    @ApiResponse(responseCode = "400"),
+                    @ApiResponse(responseCode = "404"),
+                    @ApiResponse(responseCode = "500")
+            }
+    )
+    ResponseEntity<PedidoResponseDTO> sendPedido(UUID pedidoId);
 }
