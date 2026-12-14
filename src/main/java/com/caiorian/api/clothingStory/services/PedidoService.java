@@ -13,4 +13,5 @@ public interface PedidoService {
     PedidoResponseDTO addItemToPedido(UUID pedidoId, AddItemToPedidoRequestDTO dto);
     PedidoResponseDTO payPedido(UUID pedidoId);
     PedidoResponseDTO sendPedido(UUID pedidoId);
+    PedidoResponseDTO confirmDeliveredPedido(UUID pedidoId);
 }
