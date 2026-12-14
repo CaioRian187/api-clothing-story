@@ -46,7 +46,7 @@ public interface UsuarioRepository extends JpaRepository<UsuarioEntity, UUID> {
             u.email
         )
         FROM UsuarioEntity u
-        WHERE id = :id
+        WHERE u.id = :id
             AND u.isDeleted = false
     """)
     Optional<UsuarioResponseDTO> findUsuarioById(@Param("id") UUID id);

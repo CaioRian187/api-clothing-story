@@ -1,6 +1,7 @@
 package com.caiorian.api.clothingStory.controller.impl;
 
 import com.caiorian.api.clothingStory.controller.PedidoController;
+import com.caiorian.api.clothingStory.models.dtos.AddItemToPedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoResponseDTO;
 import com.caiorian.api.clothingStory.services.PedidoService;
@@ -9,10 +10,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @Tag(name = "Pedido")
 @RestController
@@ -24,7 +24,35 @@ public class PedidoControllerImpl implements PedidoController {
 
     @Override
     @PostMapping("/create")
-    public ResponseEntity<PedidoResponseDTO> create(@RequestBody @Valid PedidoRequestDTO dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(this.pedidoService.create(dto));
+    public ResponseEntity<PedidoResponseDTO> create() {
+        this.pedidoService.create();
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @Override
+    @PutMapping("/addItemToPedido/{pedidoId}")
+    public ResponseEntity<PedidoResponseDTO> addItemToPedido(
+            @PathVariable("pedidoId") UUID pedidoId,
+            @RequestBody @Valid AddItemToPedidoRequestDTO dto
+    ) {
+        return ResponseEntity.status(HttpStatus.OK).body(this.pedidoService.addItemToPedido(pedidoId, dto));
+    }
+
+    @Override
+    @PutMapping("/payPedido/{pedidoId}")
+    public ResponseEntity<PedidoResponseDTO> payPedido(@PathVariable("pedidoId") UUID pedidoId) {
+        return ResponseEntity.status(HttpStatus.OK).body(this.pedidoService.payPedido(pedidoId));
+    }
+
+    @Override
+    @PutMapping("sendPedido/{pedidoId}")
+    public ResponseEntity<PedidoResponseDTO> sendPedido(@PathVariable("pedidoId") UUID pedidoId) {
+        return ResponseEntity.status(HttpStatus.OK).body(this.pedidoService.sendPedido(pedidoId));
+    }
+
+    @Override
+    @PutMapping("confirmDeliveredPedido/{pedidoId}")
+    public ResponseEntity<PedidoResponseDTO> confirmDeliveredPedido(@PathVariable("pedidoId") UUID pedidoId) {
+        return ResponseEntity.status(HttpStatus.OK).body(this.pedidoService.confirmDeliveredPedido(pedidoId));
     }
 }

@@ -1,12 +1,11 @@
 package com.caiorian.api.clothingStory.controller;
 
-import com.caiorian.api.clothingStory.models.dtos.ItemPedidoRequestDTO;
-import com.caiorian.api.clothingStory.models.dtos.ItemPedidoResponseDTO;
-import com.caiorian.api.clothingStory.models.dtos.PedidoRequestDTO;
-import com.caiorian.api.clothingStory.models.dtos.PedidoResponseDTO;
+import com.caiorian.api.clothingStory.models.dtos.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.ResponseEntity;
+
+import java.util.UUID;
 
 public interface PedidoController {
 
@@ -19,5 +18,49 @@ public interface PedidoController {
                     @ApiResponse(responseCode = "500")
             }
     )
-    ResponseEntity<PedidoResponseDTO> create(PedidoRequestDTO dto);
+    ResponseEntity<PedidoResponseDTO> create();
+
+    @Operation(
+            summary = "Adicionar Itens a um Pedido",
+            responses = {
+                    @ApiResponse(responseCode = "200"),
+                    @ApiResponse(responseCode = "400"),
+                    @ApiResponse(responseCode = "404"),
+                    @ApiResponse(responseCode = "500")
+            }
+    )
+    ResponseEntity<PedidoResponseDTO> addItemToPedido(UUID pedidoId, AddItemToPedidoRequestDTO dto);
+
+    @Operation(
+            summary = "Pagar pedido",
+            responses = {
+                    @ApiResponse(responseCode = "200"),
+                    @ApiResponse(responseCode = "400"),
+                    @ApiResponse(responseCode = "404"),
+                    @ApiResponse(responseCode = "500")
+            }
+    )
+    ResponseEntity<PedidoResponseDTO> payPedido(UUID pedidoId);
+
+    @Operation(
+            summary = "Enviar pedido",
+            responses = {
+                    @ApiResponse(responseCode = "200"),
+                    @ApiResponse(responseCode = "400"),
+                    @ApiResponse(responseCode = "404"),
+                    @ApiResponse(responseCode = "500")
+            }
+    )
+    ResponseEntity<PedidoResponseDTO> sendPedido(UUID pedidoId);
+
+    @Operation(
+            summary = "Confirmar entraga do pedido",
+            responses = {
+                    @ApiResponse(responseCode = "200"),
+                    @ApiResponse(responseCode = "400"),
+                    @ApiResponse(responseCode = "404"),
+                    @ApiResponse(responseCode = "500")
+            }
+    )
+    ResponseEntity<PedidoResponseDTO> confirmDeliveredPedido(UUID pedidoId);
 }

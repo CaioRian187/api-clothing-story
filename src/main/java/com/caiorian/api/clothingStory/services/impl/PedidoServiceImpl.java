@@ -1,19 +1,34 @@
 package com.caiorian.api.clothingStory.services.impl;
 
+import com.caiorian.api.clothingStory.models.dtos.AddItemToPedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoResponseDTO;
+import com.caiorian.api.clothingStory.models.dtos.UsuarioResponseDTO;
+import com.caiorian.api.clothingStory.models.entities.ItemPedidoEntity;
 import com.caiorian.api.clothingStory.models.entities.PedidoEntity;
+import com.caiorian.api.clothingStory.models.entities.RoleEntity;
 import com.caiorian.api.clothingStory.models.entities.UsuarioEntity;
+import com.caiorian.api.clothingStory.models.enums.RoleTypeEnum;
+import com.caiorian.api.clothingStory.models.enums.StatusPedidoEnum;
 import com.caiorian.api.clothingStory.models.mapper.PedidoMapper;
+import com.caiorian.api.clothingStory.repositories.ItemPedidoRepository;
 import com.caiorian.api.clothingStory.repositories.PedidoRepository;
+import com.caiorian.api.clothingStory.services.AuthenticationService;
 import com.caiorian.api.clothingStory.services.PedidoService;
 import com.caiorian.api.clothingStory.services.UsuarioService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import javax.management.relation.Role;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -21,13 +36,15 @@ public class PedidoServiceImpl implements PedidoService {
 
     private final PedidoRepository pedidoRepository;
     private final UsuarioService usuarioService;
+    private final ItemPedidoRepository itemPedidoRepository;
+    private final AuthenticationService authenticationService;
 
     @Override
-    public PedidoResponseDTO create(PedidoRequestDTO dto) {
+    public PedidoResponseDTO create() {
 
-        UsuarioEntity cliente = this.usuarioService.findEntityById(dto.clienteId());
+        UsuarioEntity clienteLogado = this.authenticationService.findLogedUser();
 
-        PedidoEntity pedido = PedidoMapper.toEntity(cliente);
+        PedidoEntity pedido = PedidoMapper.toEntity(clienteLogado);
         this.pedidoRepository.save(pedido);
 
         return PedidoMapper.toDtoFromEntity(pedido);
@@ -40,5 +57,203 @@ public class PedidoServiceImpl implements PedidoService {
                         HttpStatus.NOT_FOUND,
                         "Pedido não encontrado."
                 ));
+    }
+
+    @Override
+    @Transactional
+    public PedidoResponseDTO addItemToPedido(UUID pedidoId, AddItemToPedidoRequestDTO dto) {
+
+        PedidoEntity pedido = this.findEntityById(pedidoId);
+
+        if (StatusPedidoEnum.CANCELADO.equals(pedido.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível adicionar itens em um pedido cancelado."
+            );
+        }
+
+        for (UUID id : dto.itensPedidoIds()){
+            ItemPedidoEntity item = this.itemPedidoRepository.findById(id)
+                    .orElseThrow( () -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Item não encontrado."
+                    ));
+            item.setPedido(pedido);
+            if (!pedido.getItensPedido().contains(item)){
+                pedido.getItensPedido().add(item);
+            }
+        }
+
+        BigDecimal valorTotal = BigDecimal.ZERO;
+        for (ItemPedidoEntity itemPedido : pedido.getItensPedido()){
+            BigDecimal valorAux = itemPedido.getPrecoUnitario()
+                    .multiply(BigDecimal.valueOf(itemPedido.getQuantidade()));
+            valorTotal = valorTotal.add(valorAux);
+        }
+
+        pedido.setValorTotal(valorTotal);
+
+        PedidoEntity pedidoSalvo = this.pedidoRepository.save(pedido);
+
+        return PedidoMapper.toDtoFromEntity(pedidoSalvo);
+    }
+
+    @Override
+    @Transactional
+    public PedidoResponseDTO payPedido(UUID pedidoId) {
+
+        PedidoEntity pedido = this.findEntityById(pedidoId);
+
+        this.validatePedidoIsPago(pedido);
+
+        if (pedido.getItensPedido().isEmpty()){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível pagar um pedido que não possui item."
+            );
+        }
+
+        pedido.setStatusPedido(StatusPedidoEnum.PAGO);
+
+        PedidoEntity pedidoSalvo = this.pedidoRepository.save(pedido);
+
+        return PedidoMapper.toDtoFromEntity(pedidoSalvo);
+    }
+
+    @Override
+    @Transactional
+    public PedidoResponseDTO sendPedido(UUID pedidoId) {
+
+        UsuarioEntity usuarioLogado = this.authenticationService.findLogedUser();
+        this.validateUsuarioIsAdmin(usuarioLogado.getRoles());
+
+        PedidoEntity pedido = this.findEntityById(pedidoId);
+
+        this.validateSendPedido(pedido);
+
+        if (pedido.getItensPedido().isEmpty()){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível enviar um pedido que não possui item."
+            );
+        }
+
+        pedido.setStatusPedido(StatusPedidoEnum.ENVIADO);
+
+        PedidoEntity pedidoSalvo = this.pedidoRepository.save(pedido);
+
+        return PedidoMapper.toDtoFromEntity(pedidoSalvo);
+    }
+
+    @Override
+    @Transactional
+    public PedidoResponseDTO confirmDeliveredPedido(UUID pedidoId) {
+
+        UsuarioEntity usuarioLogado = this.authenticationService.findLogedUser();
+        this.validateUsuarioIsAdmin(usuarioLogado.getRoles());
+
+        PedidoEntity pedido = this.findEntityById(pedidoId);
+
+        this.validatePedidoDelivered(pedido);
+
+        pedido.setStatusPedido(StatusPedidoEnum.ENTREGUE);
+
+        PedidoEntity pedidoSalvo = this.pedidoRepository.save(pedido);
+
+        return PedidoMapper.toDtoFromEntity(pedidoSalvo);
+    }
+
+
+    private void validatePedidoIsPago(PedidoEntity pedidoEntity){
+        if (StatusPedidoEnum.PAGO.equals(pedidoEntity.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O pedido já está pago."
+            );
+        }
+        if (StatusPedidoEnum.CANCELADO.equals(pedidoEntity.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O pedido foi cancelado não é possível paga-lo."
+            );
+        }
+        if (StatusPedidoEnum.ENVIADO.equals(pedidoEntity.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O pedido Já foi enviado, ou seja, já foi pago."
+            );
+        }
+        if (StatusPedidoEnum.ENTREGUE.equals(pedidoEntity.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível pagar um pedido Já foi entregue, ou seja, já foi pago."
+            );
+        }
+    }
+
+    private void validateSendPedido(PedidoEntity pedido){
+        if (StatusPedidoEnum.CRIADO.equals(pedido.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O pedido ainda não foi pago, ou seja, só pode ser enviado após ser pago."
+            );
+        }
+        if (StatusPedidoEnum.CANCELADO.equals(pedido.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível enviar um pedido que foi cancelado."
+            );
+        }
+        if (StatusPedidoEnum.ENVIADO.equals(pedido.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O pedido já foi enviado."
+            );
+        }
+        if (StatusPedidoEnum.ENTREGUE.equals(pedido.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível enviar um pedido que já foi entregue."
+            );
+        }
+    }
+
+    private void validatePedidoDelivered(PedidoEntity pedido){
+        if (StatusPedidoEnum.CRIADO.equals(pedido.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível confirmar a entrega, pois o pedido ainda não foi pago e enviado."
+            );
+        }
+        if (StatusPedidoEnum.PAGO.equals(pedido.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível confirmar a entrega, pois o pedido já foi pago mas ainda não foi enviado."
+            );
+        }
+        if (StatusPedidoEnum.CANCELADO.equals(pedido.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível confirmar a entrega de um pedido que já foi cancelado."
+            );
+        }
+        if (StatusPedidoEnum.ENTREGUE.equals(pedido.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O pedido já foi entregue."
+            );
+        }
+    }
+
+    private void validateUsuarioIsAdmin(Set<RoleEntity> rolesUsuario){
+        boolean isAdmin = rolesUsuario != null && rolesUsuario.stream().anyMatch(
+                r -> r.getNome().equals(RoleTypeEnum.ROLE_ADMIN));
+
+        if (!isAdmin) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Você não tem permissão de Administrador."
+            );
+        }
     }
 }
