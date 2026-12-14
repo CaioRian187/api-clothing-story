@@ -113,6 +113,27 @@ public class PedidoServiceImpl implements PedidoService {
         return PedidoMapper.toDtoFromEntity(pedidoSalvo);
     }
 
+    @Override
+    public PedidoResponseDTO sendPedido(UUID pedidoId) {
+
+        PedidoEntity pedido = this.findEntityById(pedidoId);
+
+        this.validateSendPedido(pedido);
+
+        if (pedido.getItensPedido().isEmpty()){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível enviar um pedido que não possui item."
+            );
+        }
+
+        pedido.setStatusPedido(StatusPedidoEnum.ENVIADO);
+
+        PedidoEntity pedidoSalvo = this.pedidoRepository.save(pedido);
+
+        return PedidoMapper.toDtoFromEntity(pedidoSalvo);
+    }
+
 
     private void validatePedidoIsPago(PedidoEntity pedidoEntity){
         if (StatusPedidoEnum.PAGO.equals(pedidoEntity.getStatusPedido())){
@@ -137,6 +158,33 @@ public class PedidoServiceImpl implements PedidoService {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Não é possível pagar um pedido Já foi entregue, ou seja, já foi pago."
+            );
+        }
+    }
+
+    private void validateSendPedido(PedidoEntity pedido){
+        if (StatusPedidoEnum.CRIADO.equals(pedido.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O pedido ainda não foi pago, ou seja, só pode ser enviado após ser pago."
+            );
+        }
+        if (StatusPedidoEnum.CANCELADO.equals(pedido.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível enviar um pedido que foi cancelado."
+            );
+        }
+        if (StatusPedidoEnum.ENVIADO.equals(pedido.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O pedido já foi enviado."
+            );
+        }
+        if (StatusPedidoEnum.ENTREGUE.equals(pedido.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível enviar um pedido que já foi entregue."
             );
         }
     }

@@ -42,4 +42,10 @@ public class PedidoControllerImpl implements PedidoController {
     public ResponseEntity<PedidoResponseDTO> payPedido(@PathVariable("pedidoId") UUID pedidoId) {
         return ResponseEntity.status(HttpStatus.OK).body(this.pedidoService.payPedido(pedidoId));
     }
+
+    @Override
+    @PutMapping("sendPedido/{pedidoId}")
+    public ResponseEntity<PedidoResponseDTO> sendPedido(@PathVariable("pedidoId") UUID pedidoId) {
+        return ResponseEntity.status(HttpStatus.OK).body(this.pedidoService.sendPedido(pedidoId));
+    }
 }
