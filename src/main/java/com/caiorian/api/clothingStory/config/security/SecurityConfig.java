@@ -60,6 +60,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/pedido/create/**").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/pedido/addItemToPedido/**").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/pedido/payPedido/**").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/pedido/sendPedido/**").permitAll()
 
                         .anyRequest().authenticated()
                 )
