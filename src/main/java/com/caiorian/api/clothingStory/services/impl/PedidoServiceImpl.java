@@ -3,13 +3,17 @@ package com.caiorian.api.clothingStory.services.impl;
 import com.caiorian.api.clothingStory.models.dtos.AddItemToPedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoResponseDTO;
+import com.caiorian.api.clothingStory.models.dtos.UsuarioResponseDTO;
 import com.caiorian.api.clothingStory.models.entities.ItemPedidoEntity;
 import com.caiorian.api.clothingStory.models.entities.PedidoEntity;
+import com.caiorian.api.clothingStory.models.entities.RoleEntity;
 import com.caiorian.api.clothingStory.models.entities.UsuarioEntity;
+import com.caiorian.api.clothingStory.models.enums.RoleTypeEnum;
 import com.caiorian.api.clothingStory.models.enums.StatusPedidoEnum;
 import com.caiorian.api.clothingStory.models.mapper.PedidoMapper;
 import com.caiorian.api.clothingStory.repositories.ItemPedidoRepository;
 import com.caiorian.api.clothingStory.repositories.PedidoRepository;
+import com.caiorian.api.clothingStory.services.AuthenticationService;
 import com.caiorian.api.clothingStory.services.PedidoService;
 import com.caiorian.api.clothingStory.services.UsuarioService;
 import jakarta.transaction.Transactional;
@@ -18,6 +22,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import javax.management.relation.Role;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -32,6 +37,7 @@ public class PedidoServiceImpl implements PedidoService {
     private final PedidoRepository pedidoRepository;
     private final UsuarioService usuarioService;
     private final ItemPedidoRepository itemPedidoRepository;
+    private final AuthenticationService authenticationService;
 
     @Override
     public PedidoResponseDTO create(PedidoRequestDTO dto) {
@@ -118,6 +124,9 @@ public class PedidoServiceImpl implements PedidoService {
     @Transactional
     public PedidoResponseDTO sendPedido(UUID pedidoId) {
 
+        UsuarioResponseDTO usuarioLogado = this.authenticationService.findLogedUser();
+        this.validateUsuarioIsAdmin(usuarioLogado.roles());
+
         PedidoEntity pedido = this.findEntityById(pedidoId);
 
         this.validateSendPedido(pedido);
@@ -139,6 +148,9 @@ public class PedidoServiceImpl implements PedidoService {
     @Override
     @Transactional
     public PedidoResponseDTO confirmDeliveredPedido(UUID pedidoId) {
+
+        UsuarioResponseDTO usuarioLogado = this.authenticationService.findLogedUser();
+        this.validateUsuarioIsAdmin(usuarioLogado.roles());
 
         PedidoEntity pedido = this.findEntityById(pedidoId);
 
@@ -229,6 +241,18 @@ public class PedidoServiceImpl implements PedidoService {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "O pedido já foi entregue."
+            );
+        }
+    }
+
+    private void validateUsuarioIsAdmin(Set<RoleEntity> rolesUsuario){
+        boolean isAdmin = rolesUsuario != null && rolesUsuario.stream().anyMatch(
+                r -> r.getNome().equals(RoleTypeEnum.ROLE_ADMIN));
+
+        if (!isAdmin) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Você não tem permissão de Administrador."
             );
         }
     }
