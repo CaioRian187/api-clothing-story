@@ -1,20 +1,17 @@
 package com.caiorian.api.clothingStory.services.impl;
 
 import com.caiorian.api.clothingStory.models.dtos.AddItemToPedidoRequestDTO;
-import com.caiorian.api.clothingStory.models.dtos.PedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoResponseDTO;
-import com.caiorian.api.clothingStory.models.dtos.UsuarioResponseDTO;
-import com.caiorian.api.clothingStory.models.entities.ItemPedidoEntity;
-import com.caiorian.api.clothingStory.models.entities.PedidoEntity;
-import com.caiorian.api.clothingStory.models.entities.RoleEntity;
-import com.caiorian.api.clothingStory.models.entities.UsuarioEntity;
+import com.caiorian.api.clothingStory.models.entities.*;
 import com.caiorian.api.clothingStory.models.enums.RoleTypeEnum;
 import com.caiorian.api.clothingStory.models.enums.StatusPedidoEnum;
 import com.caiorian.api.clothingStory.models.mapper.PedidoMapper;
 import com.caiorian.api.clothingStory.repositories.ItemPedidoRepository;
 import com.caiorian.api.clothingStory.repositories.PedidoRepository;
+import com.caiorian.api.clothingStory.repositories.ProdutoRepository;
 import com.caiorian.api.clothingStory.services.AuthenticationService;
 import com.caiorian.api.clothingStory.services.PedidoService;
+import com.caiorian.api.clothingStory.services.ProdutoService;
 import com.caiorian.api.clothingStory.services.UsuarioService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -22,22 +19,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import javax.management.relation.Role;
 import java.math.BigDecimal;
-import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class PedidoServiceImpl implements PedidoService {
 
     private final PedidoRepository pedidoRepository;
-    private final UsuarioService usuarioService;
     private final ItemPedidoRepository itemPedidoRepository;
     private final AuthenticationService authenticationService;
+    private final ProdutoService produtoService;
+    private final ProdutoRepository produtoRepository;
 
     @Override
     public PedidoResponseDTO create() {
@@ -102,16 +96,18 @@ public class PedidoServiceImpl implements PedidoService {
     @Transactional
     public PedidoResponseDTO payPedido(UUID pedidoId) {
 
-        PedidoEntity pedido = this.findEntityById(pedidoId);
+        PedidoEntity pedidoEntity = this.findEntityById(pedidoId);
 
-        this.validatePedidoIsPago(pedido);
+        this.validatePedidoIsPago(pedidoEntity);
 
-        if (pedido.getItensPedido().isEmpty()){
+        if (pedidoEntity.getItensPedido().isEmpty()){
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Não é possível pagar um pedido que não possui item."
             );
         }
+
+        PedidoEntity pedido = removeItensEstoqueProduto(pedidoEntity);
 
         pedido.setStatusPedido(StatusPedidoEnum.PAGO);
 
@@ -255,5 +251,20 @@ public class PedidoServiceImpl implements PedidoService {
                     "Você não tem permissão de Administrador."
             );
         }
+    }
+
+    private PedidoEntity removeItensEstoqueProduto(PedidoEntity pedido){
+        for (ItemPedidoEntity itemPedido : pedido.getItensPedido()){
+            ProdutoEntity produto = this.produtoService.findEntityById(itemPedido.getProduto().getId());
+            if (produto.getEstoque() < itemPedido.getQuantidade()){
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Estoque insuficiente para o produto" + produto.getNome()
+                );
+            }
+            produto.setEstoque(produto.getEstoque() - itemPedido.getQuantidade());
+            this.produtoRepository.save(produto);
+        }
+        return pedido;
     }
 }
