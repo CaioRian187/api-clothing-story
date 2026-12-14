@@ -75,9 +75,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     }
 
     @Override
-    public UsuarioResponseDTO findLogedUser(){
-        UsuarioEntity usuario = this.getUsuarioLogadoEntity();
-        return UsuarioMapper.toDtoFromEntity(usuario);
+    public UsuarioEntity findLogedUser(){
+        return this.getUsuarioLogadoEntity();
     }
 
     private UsuarioEntity getUsuarioLogadoEntity() {

@@ -124,8 +124,8 @@ public class PedidoServiceImpl implements PedidoService {
     @Transactional
     public PedidoResponseDTO sendPedido(UUID pedidoId) {
 
-        UsuarioResponseDTO usuarioLogado = this.authenticationService.findLogedUser();
-        this.validateUsuarioIsAdmin(usuarioLogado.roles());
+        UsuarioEntity usuarioLogado = this.authenticationService.findLogedUser();
+        this.validateUsuarioIsAdmin(usuarioLogado.getRoles());
 
         PedidoEntity pedido = this.findEntityById(pedidoId);
 
@@ -149,8 +149,8 @@ public class PedidoServiceImpl implements PedidoService {
     @Transactional
     public PedidoResponseDTO confirmDeliveredPedido(UUID pedidoId) {
 
-        UsuarioResponseDTO usuarioLogado = this.authenticationService.findLogedUser();
-        this.validateUsuarioIsAdmin(usuarioLogado.roles());
+        UsuarioEntity usuarioLogado = this.authenticationService.findLogedUser();
+        this.validateUsuarioIsAdmin(usuarioLogado.getRoles());
 
         PedidoEntity pedido = this.findEntityById(pedidoId);
 
