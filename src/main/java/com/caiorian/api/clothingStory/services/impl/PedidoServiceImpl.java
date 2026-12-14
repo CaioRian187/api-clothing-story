@@ -94,7 +94,7 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Override
     @Transactional
-    public PedidoResponseDTO payPedido(UUID pedidoId) {
+    public PedidoResponseDTO confirmPayPedido(UUID pedidoId) {
 
         PedidoEntity pedidoEntity = this.findEntityById(pedidoId);
 

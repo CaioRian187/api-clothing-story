@@ -32,7 +32,7 @@ public interface PedidoController {
     ResponseEntity<PedidoResponseDTO> addItemToPedido(UUID pedidoId, AddItemToPedidoRequestDTO dto);
 
     @Operation(
-            summary = "Pagar pedido",
+            summary = "Confirmar pagamento do pedido (ADMIN)",
             responses = {
                     @ApiResponse(responseCode = "200"),
                     @ApiResponse(responseCode = "400"),
@@ -40,10 +40,10 @@ public interface PedidoController {
                     @ApiResponse(responseCode = "500")
             }
     )
-    ResponseEntity<PedidoResponseDTO> payPedido(UUID pedidoId);
+    ResponseEntity<PedidoResponseDTO> confirmPayPedido(UUID pedidoId);
 
     @Operation(
-            summary = "Enviar pedido",
+            summary = "Confirmar envio do pedido (ADMIN)",
             responses = {
                     @ApiResponse(responseCode = "200"),
                     @ApiResponse(responseCode = "400"),
@@ -54,7 +54,7 @@ public interface PedidoController {
     ResponseEntity<PedidoResponseDTO> sendPedido(UUID pedidoId);
 
     @Operation(
-            summary = "Confirmar entraga do pedido",
+            summary = "Confirmar entraga do pedido (ADMIN)",
             responses = {
                     @ApiResponse(responseCode = "200"),
                     @ApiResponse(responseCode = "400"),
