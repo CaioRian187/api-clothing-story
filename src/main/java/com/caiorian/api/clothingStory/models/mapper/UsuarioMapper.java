@@ -27,8 +27,7 @@ public abstract class UsuarioMapper {
                 usuario.getNome(),
                 usuario.getTelefone(),
                 usuario.getDataCriacao(),
-                usuario.getEmail(),
-                usuario.getRoles()
+                usuario.getEmail()
         );
     }
 }
