@@ -57,10 +57,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/itemPedido/create/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/itemPedido/findAllByPedidoId/**").permitAll()
 
-                        .requestMatchers(HttpMethod.POST, "/pedido/create/**").permitAll()
-                        .requestMatchers(HttpMethod.PUT, "/pedido/addItemToPedido/**").permitAll()
-                        .requestMatchers(HttpMethod.PUT, "/pedido/payPedido/**").permitAll()
-                        .requestMatchers(HttpMethod.PUT, "/pedido/sendPedido/**").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/pedido/confirmDeliveredPedido/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/pedido/sendPedido/**").hasRole("ADMIN")
 
                         .anyRequest().authenticated()
                 )
