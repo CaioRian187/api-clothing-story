@@ -52,4 +52,15 @@ public interface PedidoController {
             }
     )
     ResponseEntity<PedidoResponseDTO> sendPedido(UUID pedidoId);
+
+    @Operation(
+            summary = "Confirmar entraga do pedido",
+            responses = {
+                    @ApiResponse(responseCode = "200"),
+                    @ApiResponse(responseCode = "400"),
+                    @ApiResponse(responseCode = "404"),
+                    @ApiResponse(responseCode = "500")
+            }
+    )
+    ResponseEntity<PedidoResponseDTO> confirmDeliveredPedido(UUID pedidoId);
 }
