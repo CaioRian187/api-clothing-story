@@ -11,7 +11,7 @@ public interface PedidoService {
     PedidoResponseDTO create();
     PedidoEntity findEntityById(UUID pedidoId);
     PedidoResponseDTO addItemToPedido(UUID pedidoId, AddItemToPedidoRequestDTO dto);
-    PedidoResponseDTO payPedido(UUID pedidoId);
+    PedidoResponseDTO confirmPayPedido(UUID pedidoId);
     PedidoResponseDTO sendPedido(UUID pedidoId);
     PedidoResponseDTO confirmDeliveredPedido(UUID pedidoId);
 }
