@@ -12,6 +12,7 @@ public record UsuarioResponseDTO(
         String nome,
         String telefone,
         LocalDateTime dataCriacao,
-        String email
+        String email,
+        Set<RoleEntity> roles
 ) {
 }
