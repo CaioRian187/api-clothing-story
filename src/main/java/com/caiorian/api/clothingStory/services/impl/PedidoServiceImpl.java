@@ -40,11 +40,11 @@ public class PedidoServiceImpl implements PedidoService {
     private final AuthenticationService authenticationService;
 
     @Override
-    public PedidoResponseDTO create(PedidoRequestDTO dto) {
+    public PedidoResponseDTO create() {
 
-        UsuarioEntity cliente = this.usuarioService.findEntityById(dto.clienteId());
+        UsuarioEntity clienteLogado = this.authenticationService.findLogedUser();
 
-        PedidoEntity pedido = PedidoMapper.toEntity(cliente);
+        PedidoEntity pedido = PedidoMapper.toEntity(clienteLogado);
         this.pedidoRepository.save(pedido);
 
         return PedidoMapper.toDtoFromEntity(pedido);

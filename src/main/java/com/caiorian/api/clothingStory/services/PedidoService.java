@@ -8,7 +8,7 @@ import com.caiorian.api.clothingStory.models.entities.PedidoEntity;
 import java.util.UUID;
 
 public interface PedidoService {
-    PedidoResponseDTO create(PedidoRequestDTO dto);
+    PedidoResponseDTO create();
     PedidoEntity findEntityById(UUID pedidoId);
     PedidoResponseDTO addItemToPedido(UUID pedidoId, AddItemToPedidoRequestDTO dto);
     PedidoResponseDTO payPedido(UUID pedidoId);
