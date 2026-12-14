@@ -24,8 +24,9 @@ public class PedidoControllerImpl implements PedidoController {
 
     @Override
     @PostMapping("/create")
-    public ResponseEntity<PedidoResponseDTO> create(@RequestBody @Valid PedidoRequestDTO dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(this.pedidoService.create(dto));
+    public ResponseEntity<PedidoResponseDTO> create() {
+        this.pedidoService.create();
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @Override

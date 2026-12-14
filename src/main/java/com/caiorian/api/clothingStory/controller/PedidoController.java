@@ -18,7 +18,7 @@ public interface PedidoController {
                     @ApiResponse(responseCode = "500")
             }
     )
-    ResponseEntity<PedidoResponseDTO> create(PedidoRequestDTO dto);
+    ResponseEntity<PedidoResponseDTO> create();
 
     @Operation(
             summary = "Adicionar Itens a um Pedido",
