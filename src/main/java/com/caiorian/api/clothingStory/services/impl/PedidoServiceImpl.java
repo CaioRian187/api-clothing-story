@@ -12,7 +12,6 @@ import com.caiorian.api.clothingStory.repositories.ProdutoRepository;
 import com.caiorian.api.clothingStory.services.AuthenticationService;
 import com.caiorian.api.clothingStory.services.PedidoService;
 import com.caiorian.api.clothingStory.services.ProdutoService;
-import com.caiorian.api.clothingStory.services.UsuarioService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -58,6 +57,9 @@ public class PedidoServiceImpl implements PedidoService {
     public PedidoResponseDTO addItemToPedido(UUID pedidoId, AddItemToPedidoRequestDTO dto) {
 
         PedidoEntity pedido = this.findEntityById(pedidoId);
+        UsuarioEntity usuarioLogado = this.authenticationService.findLogedUser();
+
+        this.validateIsDonoPedido(pedido, usuarioLogado);
 
         if (StatusPedidoEnum.CANCELADO.equals(pedido.getStatusPedido())){
             throw new ResponseStatusException(
@@ -266,5 +268,14 @@ public class PedidoServiceImpl implements PedidoService {
             this.produtoRepository.save(produto);
         }
         return pedido;
+    }
+
+    private void validateIsDonoPedido(PedidoEntity pedidoEntity, UsuarioEntity usuarioLogado){
+        if (!pedidoEntity.getCliente().getId().equals(usuarioLogado.getId())){
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Você não é dono desse pedido, ou seja, não pode altera-lo."
+            );
+        }
     }
 }
