@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.ResponseEntity;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface PedidoController {
@@ -74,4 +75,15 @@ public interface PedidoController {
             }
     )
     ResponseEntity<PedidoResponseDTO> cancelPedido(UUID pedidoId);
+
+    @Operation(
+            summary = "Buscar todos os pedidos de um cliente",
+            responses = {
+                    @ApiResponse(responseCode = "200"),
+                    @ApiResponse(responseCode = "400"),
+                    @ApiResponse(responseCode = "404"),
+                    @ApiResponse(responseCode = "500")
+            }
+    )
+    ResponseEntity<List<PedidoResponseDTO>> findAllPedidoByClienteId();
 }
