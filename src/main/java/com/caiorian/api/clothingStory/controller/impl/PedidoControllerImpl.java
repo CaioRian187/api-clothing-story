@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @Tag(name = "Pedido")
@@ -59,5 +60,11 @@ public class PedidoControllerImpl implements PedidoController {
     @PutMapping("/cancelPedido/{pedidoId}")
     public ResponseEntity<PedidoResponseDTO> cancelPedido(@PathVariable("pedidoId") UUID pedidoId) {
         return ResponseEntity.status(HttpStatus.OK).body(this.pedidoService.cancelPedido(pedidoId));
+    }
+
+    @Override
+    @GetMapping("/findAllPedidoByClienteId")
+    public ResponseEntity<List<PedidoResponseDTO>> findAllPedidoByClienteId() {
+        return ResponseEntity.status(HttpStatus.OK).body(this.pedidoService.findAllPedidoByClienteId());
     }
 }

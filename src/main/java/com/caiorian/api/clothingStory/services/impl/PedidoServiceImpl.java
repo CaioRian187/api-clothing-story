@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -178,6 +179,21 @@ public class PedidoServiceImpl implements PedidoService {
         PedidoEntity pedidoSalvo = this.pedidoRepository.save(pedido);
 
         return PedidoMapper.toDtoFromEntity(pedidoSalvo);
+    }
+
+    @Override
+    public List<PedidoResponseDTO> findAllPedidoByClienteId() {
+        UsuarioEntity usuarioLogado = this.authenticationService.findLogedUser();
+        List<PedidoEntity> listPedido = this.pedidoRepository.findAllPedidoByClienteId(usuarioLogado.getId());
+
+        if (listPedido.isEmpty()){
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Nenhum pedido foi encontrado."
+            );
+        }
+
+        return listPedido.stream().map(PedidoMapper::toDtoFromEntity).toList();
     }
 
 
