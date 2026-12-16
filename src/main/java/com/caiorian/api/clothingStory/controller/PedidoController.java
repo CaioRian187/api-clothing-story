@@ -63,4 +63,15 @@ public interface PedidoController {
             }
     )
     ResponseEntity<PedidoResponseDTO> confirmDeliveredPedido(UUID pedidoId);
+
+    @Operation(
+            summary = "Cancelar pedido",
+            responses = {
+                    @ApiResponse(responseCode = "200"),
+                    @ApiResponse(responseCode = "400"),
+                    @ApiResponse(responseCode = "404"),
+                    @ApiResponse(responseCode = "500")
+            }
+    )
+    ResponseEntity<PedidoResponseDTO> cancelPedido(UUID pedidoId);
 }
