@@ -25,8 +25,7 @@ public class PedidoControllerImpl implements PedidoController {
     @Override
     @PostMapping("/create")
     public ResponseEntity<PedidoResponseDTO> create() {
-        this.pedidoService.create();
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        return ResponseEntity.status(HttpStatus.CREATED).body(this.pedidoService.create());
     }
 
     @Override
@@ -54,5 +53,11 @@ public class PedidoControllerImpl implements PedidoController {
     @PutMapping("confirmDeliveredPedido/{pedidoId}")
     public ResponseEntity<PedidoResponseDTO> confirmDeliveredPedido(@PathVariable("pedidoId") UUID pedidoId) {
         return ResponseEntity.status(HttpStatus.OK).body(this.pedidoService.confirmDeliveredPedido(pedidoId));
+    }
+
+    @Override
+    @PutMapping("/cancelPedido/{pedidoId}")
+    public ResponseEntity<PedidoResponseDTO> cancelPedido(@PathVariable("pedidoId") UUID pedidoId) {
+        return ResponseEntity.status(HttpStatus.OK).body(this.pedidoService.cancelPedido(pedidoId));
     }
 }
