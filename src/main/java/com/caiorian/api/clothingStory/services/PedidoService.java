@@ -5,6 +5,7 @@ import com.caiorian.api.clothingStory.models.dtos.PedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoResponseDTO;
 import com.caiorian.api.clothingStory.models.entities.PedidoEntity;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface PedidoService {
@@ -15,4 +16,5 @@ public interface PedidoService {
     PedidoResponseDTO sendPedido(UUID pedidoId);
     PedidoResponseDTO confirmDeliveredPedido(UUID pedidoId);
     PedidoResponseDTO cancelPedido(UUID pedidoId);
+    List<PedidoResponseDTO> findAllPedidoByClienteId();
 }
