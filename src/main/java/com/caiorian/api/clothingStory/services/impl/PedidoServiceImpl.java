@@ -161,6 +161,25 @@ public class PedidoServiceImpl implements PedidoService {
         return PedidoMapper.toDtoFromEntity(pedidoSalvo);
     }
 
+    @Override
+    @Transactional
+    public PedidoResponseDTO cancelPedido(UUID pedidoId) {
+
+        PedidoEntity pedidoEntity = this.findEntityById(pedidoId);
+        UsuarioEntity usuarioLogado = this.authenticationService.findLogedUser();
+
+        this.validateIsDonoPedido(pedidoEntity, usuarioLogado);
+
+        this.validateCancelPedido(pedidoEntity);
+
+        PedidoEntity pedido = addItensEstoqueProdutoInCancel(pedidoEntity);
+
+        pedido.setStatusPedido(StatusPedidoEnum.CANCELADO);
+        PedidoEntity pedidoSalvo = this.pedidoRepository.save(pedido);
+
+        return PedidoMapper.toDtoFromEntity(pedidoSalvo);
+    }
+
 
     private void validatePedidoIsPago(PedidoEntity pedidoEntity){
         if (StatusPedidoEnum.PAGO.equals(pedidoEntity.getStatusPedido())){
@@ -243,6 +262,30 @@ public class PedidoServiceImpl implements PedidoService {
         }
     }
 
+    private void validateCancelPedido(PedidoEntity pedidoEntity){
+        if (StatusPedidoEnum.CANCELADO.equals(pedidoEntity.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O pedido já foi cancelado."
+            );
+        }
+        if (
+                StatusPedidoEnum.ENVIADO.equals(pedidoEntity.getStatusPedido()) ||
+                StatusPedidoEnum.ENTREGUE.equals(pedidoEntity.getStatusPedido())
+        ){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível cancelar um pedido que já foi enviado ou entregue."
+            );
+        }
+        if (StatusPedidoEnum.CRIADO.equals(pedidoEntity.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Não é possível cancelar um pedido que ainda não foi pago."
+            );
+        }
+    }
+
     private void validateUsuarioIsAdmin(Set<RoleEntity> rolesUsuario){
         boolean isAdmin = rolesUsuario != null && rolesUsuario.stream().anyMatch(
                 r -> r.getNome().equals(RoleTypeEnum.ROLE_ADMIN));
@@ -277,5 +320,14 @@ public class PedidoServiceImpl implements PedidoService {
                     "Você não é dono desse pedido, ou seja, não pode altera-lo."
             );
         }
+    }
+
+    private PedidoEntity addItensEstoqueProdutoInCancel(PedidoEntity pedido){
+        for (ItemPedidoEntity itemPedido : pedido.getItensPedido()){
+            ProdutoEntity produto = this.produtoService.findEntityById(itemPedido.getProduto().getId());
+            produto.setEstoque(produto.getEstoque() + itemPedido.getQuantidade());
+            this.produtoRepository.save(produto);
+        }
+        return pedido;
     }
 }
