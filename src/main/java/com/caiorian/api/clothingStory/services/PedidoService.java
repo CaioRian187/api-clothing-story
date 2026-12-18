@@ -5,6 +5,8 @@ import com.caiorian.api.clothingStory.models.dtos.PedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoResponseDTO;
 import com.caiorian.api.clothingStory.models.dtos.RemoveItemToPedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.entities.PedidoEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.UUID;
@@ -19,4 +21,5 @@ public interface PedidoService {
     PedidoResponseDTO cancelPedido(UUID pedidoId);
     List<PedidoResponseDTO> findAllPedidoByClienteId();
     PedidoResponseDTO removeItemToPedido(RemoveItemToPedidoRequestDTO dto);
+    Page<PedidoResponseDTO> findAllPedidos(Pageable pageable);
 }
