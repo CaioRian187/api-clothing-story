@@ -3,6 +3,7 @@ package com.caiorian.api.clothingStory.services;
 import com.caiorian.api.clothingStory.models.dtos.AddItemToPedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoResponseDTO;
+import com.caiorian.api.clothingStory.models.dtos.RemoveItemToPedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.entities.PedidoEntity;
 
 import java.util.List;
@@ -17,4 +18,5 @@ public interface PedidoService {
     PedidoResponseDTO confirmDeliveredPedido(UUID pedidoId);
     PedidoResponseDTO cancelPedido(UUID pedidoId);
     List<PedidoResponseDTO> findAllPedidoByClienteId();
+    PedidoResponseDTO removeItemToPedido(RemoveItemToPedidoRequestDTO dto);
 }

@@ -86,4 +86,15 @@ public interface PedidoController {
             }
     )
     ResponseEntity<List<PedidoResponseDTO>> findAllPedidoByClienteId();
+
+    @Operation(
+            summary = "Remover item do pedido",
+            responses = {
+                    @ApiResponse(responseCode = "200"),
+                    @ApiResponse(responseCode = "400"),
+                    @ApiResponse(responseCode = "404"),
+                    @ApiResponse(responseCode = "500")
+            }
+    )
+    ResponseEntity<PedidoResponseDTO> removeItemToPedido(RemoveItemToPedidoRequestDTO dto);
 }

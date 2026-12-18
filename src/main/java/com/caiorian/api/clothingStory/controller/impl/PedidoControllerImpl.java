@@ -4,6 +4,7 @@ import com.caiorian.api.clothingStory.controller.PedidoController;
 import com.caiorian.api.clothingStory.models.dtos.AddItemToPedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoResponseDTO;
+import com.caiorian.api.clothingStory.models.dtos.RemoveItemToPedidoRequestDTO;
 import com.caiorian.api.clothingStory.services.PedidoService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -66,5 +67,11 @@ public class PedidoControllerImpl implements PedidoController {
     @GetMapping("/findAllPedidoByClienteId")
     public ResponseEntity<List<PedidoResponseDTO>> findAllPedidoByClienteId() {
         return ResponseEntity.status(HttpStatus.OK).body(this.pedidoService.findAllPedidoByClienteId());
+    }
+
+    @Override
+    @PutMapping
+    public ResponseEntity<PedidoResponseDTO> removeItemToPedido(@RequestBody @Valid RemoveItemToPedidoRequestDTO dto) {
+        return ResponseEntity.status(HttpStatus.OK).body(this.pedidoService.removeItemToPedido(dto));
     }
 }
