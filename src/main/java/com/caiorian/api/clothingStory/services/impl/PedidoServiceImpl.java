@@ -2,6 +2,7 @@ package com.caiorian.api.clothingStory.services.impl;
 
 import com.caiorian.api.clothingStory.models.dtos.AddItemToPedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.PedidoResponseDTO;
+import com.caiorian.api.clothingStory.models.dtos.RemoveItemToPedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.entities.*;
 import com.caiorian.api.clothingStory.models.enums.RoleTypeEnum;
 import com.caiorian.api.clothingStory.models.enums.StatusPedidoEnum;
@@ -194,6 +195,43 @@ public class PedidoServiceImpl implements PedidoService {
         }
 
         return listPedido.stream().map(PedidoMapper::toDtoFromEntity).toList();
+    }
+
+    @Override
+    public PedidoResponseDTO removeItemToPedido(RemoveItemToPedidoRequestDTO dto) {
+
+        UsuarioEntity usuarioLogado = this.authenticationService.findLogedUser();
+        PedidoEntity pedido = this.findEntityById(dto.pedidoId());
+
+        this.validateIsDonoPedido(pedido, usuarioLogado);
+
+        if (!StatusPedidoEnum.CRIADO.equals(pedido.getStatusPedido())){
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Só é possível remover um pedido que já tenha sido criado."
+            );
+        }
+
+        boolean isRemovido = pedido.getItensPedido()
+                .removeIf(item -> item.getId() != null && item.getId().equals(dto.itemPedidoId()));
+
+        if (!isRemovido){
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Item do pedido não encontrado."
+            );
+        }
+
+        BigDecimal valorTotal = pedido.getItensPedido()
+                .stream().map(item -> item.getPrecoUnitario()
+                        .multiply(BigDecimal.valueOf(item.getQuantidade())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        pedido.setValorTotal(valorTotal);
+
+        PedidoEntity pedidoSalvo = this.pedidoRepository.save(pedido);
+
+        return PedidoMapper.toDtoFromEntity(pedidoSalvo);
     }
 
 
