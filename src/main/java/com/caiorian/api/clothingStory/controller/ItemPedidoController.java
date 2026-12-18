@@ -4,6 +4,7 @@ import com.caiorian.api.clothingStory.models.dtos.ItemPedidoRequestDTO;
 import com.caiorian.api.clothingStory.models.dtos.ItemPedidoResponseDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
@@ -31,4 +32,14 @@ public interface ItemPedidoController {
             }
     )
     ResponseEntity<List<ItemPedidoResponseDTO>> findAllByPedidoId(UUID pedidoId);
+
+    @Operation(
+            summary = "Buscar todos os Itens de um Pedido (ADMIN)",
+            responses = {
+                    @ApiResponse(responseCode = "200"),
+                    @ApiResponse(responseCode = "404"),
+                    @ApiResponse(responseCode = "500")
+            }
+    )
+    ResponseEntity<Page<ItemPedidoResponseDTO>> findAllItemPedido(int page, int size);
 }

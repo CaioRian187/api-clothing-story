@@ -54,11 +54,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/usuario/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/usuario/**").permitAll()
 
+                        .requestMatchers(HttpMethod.GET, "/itemPedido/findAllItemPedido/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/itemPedido/create/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/itemPedido/findAllByPedidoId/**").permitAll()
 
                         .requestMatchers(HttpMethod.PUT, "/pedido/confirmDeliveredPedido/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/pedido/confirmPayPedido/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/pedido/sendPedido/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/pedido/findAllPedidos/**").hasRole("ADMIN")
+
 
                         .anyRequest().authenticated()
                 )

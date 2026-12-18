@@ -11,6 +11,8 @@ import com.caiorian.api.clothingStory.services.ItemPedidoService;
 import com.caiorian.api.clothingStory.services.PedidoService;
 import com.caiorian.api.clothingStory.services.ProdutoService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -45,5 +47,10 @@ public class ItemPedidoServiceImpl implements ItemPedidoService {
                         HttpStatus.NOT_FOUND,
                         "Nenhum item encontrado no pedido"
                 ));
+    }
+
+    @Override
+    public Page<ItemPedidoResponseDTO> findAllItemPedido(Pageable pageable) {
+        return this.itemPedidoRepository.findAllItemPedido(pageable);
     }
 }
