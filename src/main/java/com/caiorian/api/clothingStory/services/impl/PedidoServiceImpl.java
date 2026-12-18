@@ -15,6 +15,8 @@ import com.caiorian.api.clothingStory.services.PedidoService;
 import com.caiorian.api.clothingStory.services.ProdutoService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -232,6 +234,23 @@ public class PedidoServiceImpl implements PedidoService {
         PedidoEntity pedidoSalvo = this.pedidoRepository.save(pedido);
 
         return PedidoMapper.toDtoFromEntity(pedidoSalvo);
+    }
+
+    @Override
+    public Page<PedidoResponseDTO> findAllPedidos(Pageable pageable) {
+        return this.pedidoRepository.findAllPedidos(pageable)
+                .map(PedidoMapper::toDtoFromEntity);
+    }
+
+    @Override
+    public PedidoResponseDTO findByPedidoId(UUID pedidoId) {
+        PedidoEntity pedidoEntity = this.pedidoRepository.findById(pedidoId)
+                .orElseThrow( () -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Pedido não encontrado."
+                ));
+
+        return PedidoMapper.toDtoFromEntity(pedidoEntity);
     }
 
 

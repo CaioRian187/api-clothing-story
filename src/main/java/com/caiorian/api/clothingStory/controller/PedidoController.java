@@ -1,8 +1,10 @@
 package com.caiorian.api.clothingStory.controller;
 
 import com.caiorian.api.clothingStory.models.dtos.*;
+import com.caiorian.api.clothingStory.models.entities.PedidoEntity;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
@@ -97,4 +99,24 @@ public interface PedidoController {
             }
     )
     ResponseEntity<PedidoResponseDTO> removeItemToPedido(RemoveItemToPedidoRequestDTO dto);
+
+    @Operation(
+            summary = "Buscar todos os pedidos (ADMIN)",
+            responses = {
+                    @ApiResponse(responseCode = "200"),
+                    @ApiResponse(responseCode = "404"),
+                    @ApiResponse(responseCode = "500")
+            }
+    )
+    ResponseEntity<Page<PedidoResponseDTO>> findAllPedidos(int page, int size);
+
+    @Operation(
+            summary = "Buscar pedido por id",
+            responses = {
+                    @ApiResponse(responseCode = "200"),
+                    @ApiResponse(responseCode = "404"),
+                    @ApiResponse(responseCode = "500")
+            }
+    )
+    ResponseEntity<PedidoResponseDTO> findByPedidoId(UUID pedidoId);
 }
