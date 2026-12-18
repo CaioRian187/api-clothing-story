@@ -86,4 +86,10 @@ public class PedidoControllerImpl implements PedidoController {
     ) {
         return ResponseEntity.status(HttpStatus.OK).body(this.pedidoService.findAllPedidos(PageRequest.of(page, size)));
     }
+
+    @Override
+    @GetMapping("/findByPedidoId{pedidoId}")
+    public ResponseEntity<PedidoResponseDTO> findByPedidoId(@PathVariable("pedidoId") UUID pedidoId) {
+        return ResponseEntity.status(HttpStatus.OK).body(this.pedidoService.findByPedidoId(pedidoId));
+    }
 }

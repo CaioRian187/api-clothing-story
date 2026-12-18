@@ -109,4 +109,14 @@ public interface PedidoController {
             }
     )
     ResponseEntity<Page<PedidoResponseDTO>> findAllPedidos(int page, int size);
+
+    @Operation(
+            summary = "Buscar pedido por id",
+            responses = {
+                    @ApiResponse(responseCode = "200"),
+                    @ApiResponse(responseCode = "404"),
+                    @ApiResponse(responseCode = "500")
+            }
+    )
+    ResponseEntity<PedidoResponseDTO> findByPedidoId(UUID pedidoId);
 }
