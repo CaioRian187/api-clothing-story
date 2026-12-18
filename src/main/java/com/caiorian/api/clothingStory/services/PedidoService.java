@@ -22,4 +22,5 @@ public interface PedidoService {
     List<PedidoResponseDTO> findAllPedidoByClienteId();
     PedidoResponseDTO removeItemToPedido(RemoveItemToPedidoRequestDTO dto);
     Page<PedidoResponseDTO> findAllPedidos(Pageable pageable);
+    PedidoResponseDTO findByPedidoId(UUID pedidoId);
 }

@@ -242,6 +242,17 @@ public class PedidoServiceImpl implements PedidoService {
                 .map(PedidoMapper::toDtoFromEntity);
     }
 
+    @Override
+    public PedidoResponseDTO findByPedidoId(UUID pedidoId) {
+        PedidoEntity pedidoEntity = this.pedidoRepository.findById(pedidoId)
+                .orElseThrow( () -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Pedido não encontrado."
+                ));
+
+        return PedidoMapper.toDtoFromEntity(pedidoEntity);
+    }
+
 
     private void validatePedidoIsPago(PedidoEntity pedidoEntity){
         if (StatusPedidoEnum.PAGO.equals(pedidoEntity.getStatusPedido())){
