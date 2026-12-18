@@ -54,6 +54,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/usuario/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/usuario/**").permitAll()
 
+                        .requestMatchers(HttpMethod.GET, "/itemPedido/findAllItemPedido/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/itemPedido/create/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/itemPedido/findAllByPedidoId/**").permitAll()
 
