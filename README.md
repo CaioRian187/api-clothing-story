@@ -1,1 +1,170 @@
 # api-clothing-story
+
+API REST da **Clothing Story**, construída com Spring Boot, PostgreSQL, Flyway, Spring Security (JWT) e documentação Swagger/OpenAPI.
+
+O projeto já está preparado para subir **o banco de dados e a aplicação juntos** usando Docker Compose, sem precisar instalar Java nem PostgreSQL na máquina.
+
+## Tecnologias
+
+- Java 17 + Spring Boot
+- PostgreSQL 15
+- Flyway (migrações do banco)
+- Spring Security + JWT
+- Swagger / OpenAPI (springdoc)
+- Docker + Docker Compose
+
+## Pré-requisitos
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado e em execução (inclui o `docker compose`).
+
+## 1. Configurar as variáveis de ambiente
+
+O projeto lê um arquivo `.env` na raiz. Crie o seu a partir do modelo:
+
+```bash
+cp .env.exemple .env
+```
+
+No Windows (PowerShell):
+
+```powershell
+Copy-Item .env.exemple .env
+```
+
+Depois preencha o `.env`:
+
+| Variável         | Descrição                                              | Exemplo                    |
+| ---------------- | ------------------------------------------------------ | -------------------------- |
+| `DB_URL`         | **Nome do banco** (não é a URL completa do JDBC)       | `clothing_story`           |
+| `DB_USERNAME`    | Usuário do PostgreSQL                                  | `postgres`                 |
+| `DB_PASSWORD`    | Senha do PostgreSQL                                    | `postgres`                 |
+| `JWT_EXPIRATION` | Tempo de expiração do token em **milissegundos**       | `900000`                   |
+| `JWT_KEY`        | Chave secreta do JWT (**mínimo 32 caracteres**)        | `sua-chave-super-secreta`  |
+
+Exemplo de `.env`:
+
+```properties
+DB_URL=clothing_story
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+
+JWT_EXPIRATION=900000
+JWT_KEY=minha-chave-super-secreta-com-mais-de-32-caracteres
+```
+
+> **Importante:** `DB_URL` é apenas o **nome do banco**, porque o Docker Compose e o Spring montam a URL JDBC completa automaticamente. O valor `clothing_story` vira o banco criado no container do PostgreSQL.
+
+> **Atenção ao `$`:** o Docker Compose interpreta o caractere `$` dentro do `.env`. Evite `$` nos valores ou escape-o como `$$`. Para gerar uma `JWT_KEY` sem `$`, use algo como:
+>
+> ```bash
+> openssl rand -base64 32
+> ```
+>
+> No Windows (PowerShell):
+>
+> ```powershell
+> -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 48 | ForEach-Object { [char]$_ })
+> ```
+
+## 2. Subir banco + aplicação com Docker
+
+Com o `.env` configurado, execute na raiz do projeto:
+
+```bash
+docker compose up --build
+```
+
+O que acontece:
+
+1. O Docker baixa a imagem do PostgreSQL 15 e cria o banco `DB_URL`.
+2. O Docker compila a aplicação com Maven (multi-stage no `Dockerfile`) e gera a imagem da API.
+3. O Flyway executa as migrações automaticamente.
+4. A API só inicia depois que o banco está saudável (`healthcheck` + `depends_on`).
+
+Para rodar em segundo plano (detached):
+
+```bash
+docker compose up --build -d
+```
+
+### Acessar
+
+| Serviço            | URL                                              |
+| ------------------ | ------------------------------------------------ |
+| API                | http://localhost:8080                            |
+| Swagger UI         | http://localhost:8080/swagger-ui/index.html      |
+| OpenAPI JSON       | http://localhost:8080/v3/api-docs                |
+| PostgreSQL         | `localhost:5432` (usuário/senha do `.env`)       |
+
+### Comandos úteis
+
+```bash
+# Ver logs da API
+docker compose logs -f api
+
+# Ver status dos containers
+docker compose ps
+
+# Parar os containers (mantém os dados do banco)
+docker compose down
+
+# Parar e apagar o volume do banco (reset completo)
+docker compose down -v
+
+# Rebuild após alterações no código
+docker compose up --build
+```
+
+## 3. Endpoints principais
+
+A documentação completa e interativa fica no Swagger. Alguns endpoints:
+
+| Método | Rota                          | Descrição                          |
+| ------ | ----------------------------- | ---------------------------------- |
+| POST   | `/auth/cadastrar`             | Cadastro de usuário                |
+| POST   | `/auth/login`                 | Login (retorna o token JWT)        |
+| GET    | `/produtos/findAll`           | Lista produtos                     |
+| GET    | `/produtos/{id}`              | Busca produto por ID               |
+| POST   | `/produtos`                   | Cria produto (ADMIN)               |
+| PUT    | `/produtos/{produtoId}`       | Atualiza produto (ADMIN)           |
+| DELETE | `/produtos/{produtoId}`       | Remove produto (ADMIN)             |
+| POST   | `/pedido/create`              | Cria pedido                        |
+| GET    | `/pedido/findAllPedidos`      | Lista pedidos (ADMIN)              |
+
+Rotas protegidas exigem o header:
+
+```
+Authorization: Bearer <token>
+```
+
+## 4. Como rodar sem Docker (opcional)
+
+Se preferir rodar localmente:
+
+1. Tenha um PostgreSQL rodando em `localhost:5432` com o banco definido em `DB_URL`.
+2. Configure o `.env` na raiz (o Spring importa esse arquivo automaticamente).
+3. Execute:
+
+```bash
+# Linux / macOS
+./mvnw spring-boot:run
+
+# Windows
+.\mvnw.cmd spring-boot:run
+```
+
+## Estrutura Docker
+
+- **`Dockerfile`** — build multi-stage:
+  - Estágio 1: `maven:3.9-eclipse-temurin-17-alpine` compila o projeto (`mvn package`) gerando o `.jar`.
+  - Estágio 2: `eclipse-temurin:17-jdk-alpine` executa apenas o `.jar` gerado (imagem final enxuta).
+- **`docker-compose.yml`** — orquestra dois serviços:
+  - `db`: PostgreSQL 15 com volume persistente (`pgdata`) e `healthcheck`.
+  - `api`: build local, conecta no `db` e expõe a porta `8080`.
+
+## Solução de problemas
+
+- **`The "X" variable is not set`**: algum valor do `.env` contém `$`. Escape como `$$` ou remova o caractere (recomendado para a `JWT_KEY`).
+- **Porta 8080 ou 5432 em uso**: altere o mapeamento em `docker-compose.yml` (ex.: `"8081:8080"`).
+- **Banco com estado antigo**: rode `docker compose down -v` para recriar o volume e reaplicar as migrações.
+- **API reiniciando**: veja os logs com `docker compose logs -f api` (geralmente é o `JWT_KEY` curto ou variável faltando no `.env`).
